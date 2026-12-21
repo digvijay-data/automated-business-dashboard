@@ -1,0 +1,9 @@
+[Unit]
+Description=BizPulse daily pipeline and report
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/bizpulse
+EnvironmentFile=/opt/bizpulse/.env
+ExecStart=/opt/bizpulse/.venv/bin/bizpulse daily

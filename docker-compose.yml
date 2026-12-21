@@ -1,0 +1,44 @@
+# Production-style stack: Postgres warehouse + daily scheduler + dashboard.
+#   cp .env.example .env   (fill credentials)
+#   docker compose up -d
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: bizpulse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: bizpulse
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"   # Power BI / Looker Studio connect here
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bizpulse"]
+      interval: 5s
+      retries: 10
+
+  scheduler:
+    build: .
+    command: ["bizpulse", "schedule"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://bizpulse:${POSTGRES_PASSWORD:-change-me}@db:5432/bizpulse
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  dashboard:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://bizpulse:${POSTGRES_PASSWORD:-change-me}@db:5432/bizpulse
+    ports:
+      - "8501:8501"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

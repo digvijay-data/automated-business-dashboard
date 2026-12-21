@@ -1,0 +1,15 @@
+{
+  "name": "BizPulse",
+  "dataColors": ["#3B5BDB", "#F59F00", "#2B8A3E", "#AE3EC9", "#0CA678", "#E8590C", "#868E96", "#C92A2A"],
+  "background": "#FFFFFF",
+  "foreground": "#212529",
+  "tableAccent": "#3B5BDB",
+  "good": "#2B8A3E",
+  "bad": "#C92A2A",
+  "neutral": "#868E96",
+  "textClasses": {
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#212529" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#495057" },
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#212529" }
+  }
+}

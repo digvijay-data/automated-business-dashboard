@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ d.brand }} daily pulse: {{ d.day.strftime('%a %d %b %Y') }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111827;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+
+  <tr><td style="background:#1f2a44;padding:20px 24px;color:#ffffff;">
+    <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;">Daily business pulse</div>
+    <div style="font-size:22px;font-weight:700;margin-top:4px;">{{ d.brand }}</div>
+    <div style="font-size:14px;opacity:.85;margin-top:2px;">{{ d.day.strftime('%A, %d %B %Y') }}</div>
+  </td></tr>
+
+  {% if d.health.status == 'failed' %}
+  <tr><td style="background:#fef2f2;color:#991b1b;padding:12px 24px;font-size:14px;">
+    <b>Data warning:</b> the last pipeline run failed a quality check. Numbers below may be incomplete.
+  </td></tr>
+  {% endif %}
+
+  <tr><td style="padding:20px 24px 4px 24px;font-size:15px;line-height:1.55;">{{ d.narrative }}</td></tr>
+
+  {% if alerts %}
+  <tr><td style="padding:12px 24px 0 24px;">
+    {% for a in alerts %}
+    <div style="border-left:4px solid {{ '#dc2626' if a.impact == 'bad' else '#2563eb' }};background:{{ '#fef2f2' if a.impact == 'bad' else '#eff6ff' }};padding:10px 12px;margin-bottom:8px;border-radius:4px;font-size:14px;">
+      <b>{{ a.label }} {{ fmt_value(a.actual, a.unit) }}</b> vs ~{{ fmt_value(a.expected, a.unit) }} expected ({{ fmt_change(a.change) }})<br>
+      <span style="color:#4b5563;">{{ a.action }}</span>
+    </div>
+    {% endfor %}
+  </td></tr>
+  {% endif %}
+
+  <tr><td style="padding:16px 18px 4px 18px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="6">
+      {% for row in kpi_rows %}
+      <tr>
+        {% for k in row %}
+        <td width="33%" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;vertical-align:top;">
+          <div style="font-size:12px;color:#6b7280;">{{ k.label }}</div>
+          <div style="font-size:20px;font-weight:700;margin-top:2px;">{{ fmt_value(k.value, k.unit) }}</div>
+          <div style="font-size:12px;margin-top:2px;color:{{ {'good':'#047857','bad':'#b91c1c','flat':'#6b7280'}[k.tone()] }};">
+            {{ fmt_change(k.vs_last_week) }} vs last {{ d.day.strftime('%a') }}
+          </div>
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:8px 24px;">
+    <img src="cid:trend_chart" alt="Last 14 days: revenue by channel and ad spend" width="592" style="width:100%;max-width:592px;border:1px solid #e5e7eb;border-radius:8px;">
+  </td></tr>
+
+  <tr><td style="padding:8px 24px;">
+    <div style="font-size:15px;font-weight:700;margin-bottom:6px;">Month to date</div>
+    <div style="font-size:14px;line-height:1.5;">
+      {{ fmt_inr(d.mtd.revenue) }} net revenue from {{ '{:,}'.format(d.mtd.orders) }} orders,
+      {{ fmt_inr(d.mtd.ad_spend) }} ad spend, {{ fmt_inr(d.mtd.contribution_margin) }} contribution margin.
+      {% if d.mtd.target %}
+      <div style="background:#e5e7eb;border-radius:6px;height:10px;margin:8px 0 4px 0;overflow:hidden;">
+        <div style="background:{{ '#059669' if d.mtd.forecast_vs_target >= 0 else '#d97706' }};height:10px;width:{{ [d.mtd.pct_of_target * 100, 100] | min | round(1) }}%;"></div>
+      </div>
+      <span style="color:#4b5563;">{{ '{:.0%}'.format(d.mtd.pct_of_target) }} of {{ fmt_inr(d.mtd.target) }} target after {{ d.mtd.days_elapsed }}/{{ d.mtd.days_in_month }} days. Forecast {{ fmt_inr(d.mtd.forecast) }} ({{ fmt_change(d.mtd.forecast_vs_target) }} vs target).</span>
+      {% endif %}
+    </div>
+  </td></tr>
+
+  <tr><td style="padding:12px 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:13px;border-collapse:collapse;">
+      <tr><td colspan="4" style="font-size:15px;font-weight:700;padding-bottom:6px;">Channels</td></tr>
+      <tr style="color:#6b7280;"><td style="padding:4px 0;">Channel</td><td align="right">Revenue</td><td align="right">Orders</td><td align="right">vs last wk</td></tr>
+      {% for c in d.channels %}
+      <tr style="border-top:1px solid #f3f4f6;"><td style="padding:5px 0;">{{ c.name }}</td><td align="right">{{ fmt_inr(c.revenue) }}</td><td align="right">{{ c.orders }}</td><td align="right">{{ fmt_change(c.vs_last_week) }}</td></tr>
+      {% endfor %}
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:4px 24px 12px 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:13px;border-collapse:collapse;">
+      <tr><td colspan="3" style="font-size:15px;font-weight:700;padding-bottom:6px;">Top products</td></tr>
+      {% for p in d.top_products %}
+      <tr style="border-top:1px solid #f3f4f6;"><td style="padding:5px 0;">{{ p.name }}</td><td align="right">{{ fmt_inr(p.revenue, False) }}</td><td align="right" style="color:#6b7280;">{{ p.units }} units</td></tr>
+      {% endfor %}
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:4px 24px 12px 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:13px;border-collapse:collapse;">
+      <tr><td colspan="4" style="font-size:15px;font-weight:700;padding-bottom:6px;">Google Ads campaigns</td></tr>
+      <tr style="color:#6b7280;"><td style="padding:4px 0;">Campaign</td><td align="right">Spend</td><td align="right">ROAS</td><td align="right">Spend vs 7d</td></tr>
+      {% for c in d.campaigns %}
+      <tr style="border-top:1px solid #f3f4f6;"><td style="padding:5px 0;">{{ c.name }}</td><td align="right">{{ fmt_inr(c.spend, False) }}</td>
+        <td align="right" style="color:{{ '#b91c1c' if c.roas is not none and c.roas < 1.5 else '#111827' }};">{{ '%.2fx' % c.roas if c.roas is not none else 'n/a' }}</td>
+        <td align="right" style="color:{{ '#b91c1c' if c.spend_vs_7d and c.spend_vs_7d > 0.3 else '#6b7280' }};">{{ fmt_change(c.spend_vs_7d) }}</td></tr>
+      {% endfor %}
+    </table>
+  </td></tr>
+
+  {% if other_insights %}
+  <tr><td style="padding:4px 24px 12px 24px;font-size:14px;line-height:1.5;">
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Also worth knowing</div>
+    <ul style="margin:0;padding-left:18px;">{% for i in other_insights %}<li style="margin-bottom:4px;">{{ i }}</li>{% endfor %}</ul>
+  </td></tr>
+  {% endif %}
+
+  <tr><td style="padding:14px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;line-height:1.5;">
+    Data health: last load {{ d.health.last_run }} ({{ d.health.status }}{% if d.health.checks_run %}, {{ d.health.checks_run - d.health.failed_checks|length }}/{{ d.health.checks_run }} quality checks passed{% endif %}).
+    Sources: Shopify, Amazon SP-API, Google Ads. Net revenue excludes GST, cancellations and RTO.
+    {% if d.narrative_source == 'claude' %}Summary written by Claude from the numbers above.{% endif %}
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

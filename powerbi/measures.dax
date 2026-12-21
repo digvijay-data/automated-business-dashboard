@@ -1,0 +1,62 @@
+// BizPulse: DAX measures for Power BI
+// Tables imported from the warehouse: mart_daily_business, mart_daily_channel,
+// mart_product_daily, mart_campaign_daily, dim_product (+ the DimDate table below).
+// Create a "Measures" table (Enter data -> empty) and paste each measure.
+
+// ---------- Date table (Modeling > New table) ----------
+DimDate =
+ADDCOLUMNS (
+    CALENDAR ( MIN ( mart_daily_business[date] ), MAX ( mart_daily_business[date] ) ),
+    "Year", YEAR ( [Date] ),
+    "Month", FORMAT ( [Date], "YYYY-MM" ),
+    "Month Name", FORMAT ( [Date], "MMM YYYY" ),
+    "Weekday", FORMAT ( [Date], "ddd" ),
+    "Weekday No", WEEKDAY ( [Date], 2 )
+)
+
+// ---------- Core ----------
+Net Revenue = SUM ( mart_daily_business[net_revenue] )
+Orders = SUM ( mart_daily_business[orders] )
+GMV = SUM ( mart_daily_business[gmv] )
+AOV = DIVIDE ( [GMV], [Orders] )
+Ad Spend = SUM ( mart_daily_business[ad_spend] )
+Contribution Margin = SUM ( mart_daily_business[contribution_margin] )
+Contribution Margin % = DIVIDE ( [Contribution Margin], [Net Revenue] )
+COGS = SUM ( mart_daily_business[cogs] )
+Gross Margin % = 1 - DIVIDE ( [COGS], [Net Revenue] )
+New Customers = SUM ( mart_daily_business[new_customers] )
+
+// ---------- Marketing ----------
+MER = DIVIDE ( [Net Revenue], [Ad Spend] )
+Google Ads ROAS = DIVIDE ( SUM ( mart_daily_business[ad_conversion_value] ), [Ad Spend] )
+Blended CAC = DIVIDE ( [Ad Spend], [New Customers] )
+Campaign ROAS = DIVIDE ( SUM ( mart_campaign_daily[conversion_value] ), SUM ( mart_campaign_daily[spend] ) )
+Campaign CPA = DIVIDE ( SUM ( mart_campaign_daily[spend] ), SUM ( mart_campaign_daily[conversions] ) )
+
+// ---------- Operations ----------
+COD RTO Rate =
+DIVIDE ( SUM ( mart_daily_business[shopify_rto_orders] ), SUM ( mart_daily_business[shopify_cod_orders] ) )
+Discount Rate =
+DIVIDE ( SUM ( mart_daily_business[discounts] ), SUM ( mart_daily_business[gross_sales] ) )
+Cancellation Rate =
+DIVIDE ( SUM ( mart_daily_business[cancelled_orders] ), [Orders] + SUM ( mart_daily_business[cancelled_orders] ) )
+
+// ---------- Time intelligence (needs DimDate marked as date table, related to each mart's [date]) ----------
+Net Revenue MTD = TOTALMTD ( [Net Revenue], DimDate[Date] )
+Net Revenue LW = CALCULATE ( [Net Revenue], DATEADD ( DimDate[Date], -7, DAY ) )
+Net Revenue vs LW % = DIVIDE ( [Net Revenue] - [Net Revenue LW], [Net Revenue LW] )
+Net Revenue PM = CALCULATE ( [Net Revenue], DATEADD ( DimDate[Date], -1, MONTH ) )
+Net Revenue 7d Avg =
+AVERAGEX ( DATESINPERIOD ( DimDate[Date], MAX ( DimDate[Date] ), -7, DAY ), [Net Revenue] )
+
+// Month-end forecast at the current run rate
+Net Revenue Forecast =
+VAR LastDay = MAX ( mart_daily_business[date] )
+VAR DaysElapsed = DAY ( LastDay )
+VAR DaysInMonth = DAY ( EOMONTH ( LastDay, 0 ) )
+RETURN DIVIDE ( [Net Revenue MTD], DaysElapsed ) * DaysInMonth
+
+// ---------- Channel split (from mart_daily_channel) ----------
+Shopify Revenue = CALCULATE ( SUM ( mart_daily_channel[net_revenue] ), mart_daily_channel[channel] = "shopify" )
+Amazon Revenue = CALCULATE ( SUM ( mart_daily_channel[net_revenue] ), mart_daily_channel[channel] = "amazon" )
+Shopify Share = DIVIDE ( [Shopify Revenue], [Shopify Revenue] + [Amazon Revenue] )

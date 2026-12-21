@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bizpulse"
+version = "1.0.0"
+description = "Automated e-commerce dashboard and daily business report: Shopify, Amazon and Google Ads into one warehouse, a live dashboard and a morning summary on email and WhatsApp."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Digvijay" }]
+dependencies = [
+  "pandas>=2.2",
+  "numpy>=1.26",
+  "SQLAlchemy>=2.0",
+  "psycopg[binary]>=3.2",
+  "requests>=2.31",
+  "PyYAML>=6.0",
+  "Jinja2>=3.1",
+  "matplotlib>=3.8",
+  "APScheduler>=3.10,<4",
+]
+
+[project.optional-dependencies]
+dashboard = ["streamlit>=1.40", "plotly>=5.20"]
+llm = ["anthropic>=0.70"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+bizpulse = "bizpulse.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bizpulse = ["seeds/*.csv", "sql/*.sql", "templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+filterwarnings = ["ignore:The default date adapter is deprecated:DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501", "B905", "SIM108"]

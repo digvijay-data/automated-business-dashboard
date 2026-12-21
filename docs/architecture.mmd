@@ -1,0 +1,33 @@
+flowchart LR
+  subgraph Sources["Sources (daily pull, 3-day lookback)"]
+    S1["Shopify<br/>Admin GraphQL API"]
+    S2["Amazon SP-API<br/>Orders 2026-01-01"]
+    S3["Google Ads API<br/>searchStream (GAQL)"]
+  end
+  subgraph ETL["Python ETL (bizpulse)"]
+    E1["Connectors<br/>retries, pagination, OAuth"]
+    E2["Raw landing<br/>gzip JSON per run"]
+    E3["Transform<br/>one order schema, IST dates,<br/>GST-exclusive revenue, RTO"]
+    E4["Idempotent load<br/>delete window + insert"]
+    E5["SQL marts<br/>daily business, channel,<br/>product, campaign"]
+    E6["9 data quality checks"]
+  end
+  W[("PostgreSQL<br/>(SQLite in demo)")]
+  subgraph Out["Outputs"]
+    O1["Streamlit dashboard"]
+    O2["Power BI / Looker Studio"]
+    O3["Anomaly detector<br/>weekday-aware baseline"]
+    O4["Daily report<br/>HTML email + WhatsApp"]
+  end
+  SCH["Scheduler<br/>APScheduler / cron / Actions<br/>08:00 IST"]
+  S1 --> E1
+  S2 --> E1
+  S3 --> E1
+  E1 --> E2 --> E3 --> E4 --> W
+  W --> E5 --> W
+  W --> E6
+  W --> O1
+  W --> O2
+  W --> O3 --> O4
+  SCH -. triggers .-> E1
+  SCH -. then .-> O4

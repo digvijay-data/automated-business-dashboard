@@ -1,0 +1,3 @@
+# Server crontab (crontab -e). Server clock in IST, or adjust the hour.
+# Every morning at 08:00: pull the last 3 days, rebuild marts, send the report.
+0 8 * * * cd /opt/bizpulse && .venv/bin/bizpulse daily >> logs/bizpulse.log 2>&1

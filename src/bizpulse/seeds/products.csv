@@ -1,0 +1,23 @@
+sku,name,category,price,unit_cost,gst_rate,asin,popularity
+DP-MS-001,Kitchen King Masala 200g,Masala Blends,249,92,0.05,B0DPMS0001,1.30
+DP-MS-002,Chhole Masala 100g,Masala Blends,149,51,0.05,B0DPMS0002,0.90
+DP-MS-003,Kashmiri Chilli Powder 200g,Masala Blends,229,88,0.05,B0DPMS0003,1.10
+DP-MS-004,Lakadong Turmeric 250g,Masala Blends,299,104,0.05,B0DPMS0004,1.40
+DP-MS-005,Garam Masala Whole Pack 150g,Masala Blends,349,131,0.05,B0DPMS0005,0.80
+DP-MI-001,Ragi Millet Cookies 200g,Millet Snacks,179,74,0.18,B0DPMI0001,1.20
+DP-MI-002,Jowar Puffs Peri Peri 90g,Millet Snacks,99,38,0.12,B0DPMI0002,1.50
+DP-MI-003,Foxtail Millet Muesli 400g,Millet Snacks,399,162,0.18,B0DPMI0003,0.70
+DP-MI-004,Bajra Khakhra Methi 200g,Millet Snacks,159,61,0.05,B0DPMI0004,0.85
+DP-OI-001,Cold-Pressed Groundnut Oil 1L,Cold-Pressed Oils,449,268,0.05,B0DPOI0001,0.95
+DP-OI-002,Cold-Pressed Mustard Oil 1L,Cold-Pressed Oils,399,236,0.05,B0DPOI0002,0.90
+DP-OI-003,Virgin Coconut Oil 500ml,Cold-Pressed Oils,379,201,0.05,B0DPOI0003,0.75
+DP-GH-001,A2 Gir Cow Ghee 500ml,Ghee & Honey,1199,742,0.12,B0DPGH0001,0.85
+DP-GH-002,Bilona Buffalo Ghee 1L,Ghee & Honey,1349,861,0.12,B0DPGH0002,0.55
+DP-GH-003,Raw Forest Honey 500g,Ghee & Honey,499,248,0.05,B0DPGH0003,1.00
+DP-TE-001,Assam CTC Tea 500g,Tea & Beverages,329,142,0.05,B0DPTE0001,1.25
+DP-TE-002,Kadak Masala Chai 250g,Tea & Beverages,279,109,0.05,B0DPTE0002,1.05
+DP-TE-003,Darjeeling First Flush 100g,Tea & Beverages,549,231,0.05,B0DPTE0003,0.45
+DP-TE-004,Haldi Doodh Latte Mix 200g,Tea & Beverages,349,138,0.18,B0DPTE0004,0.60
+DP-GF-001,Festive Dry Fruit Hamper,Gift Boxes,1499,889,0.12,B0DPGF0001,0.30
+DP-GF-002,Masala Discovery Gift Box,Gift Boxes,899,431,0.05,B0DPGF0002,0.35
+DP-GF-003,Chai Lovers Gift Box,Gift Boxes,999,489,0.05,B0DPGF0003,0.30

@@ -1,0 +1,27 @@
+# Business settings (no secrets here: those go in .env)
+brand_name: "Desi Pantry Co."
+timezone: "Asia/Kolkata"
+lookback_days: 3          # re-pull the last N days every run to catch late edits, refunds and RTOs
+
+schedule:
+  hour: 8                 # daily report time, in the timezone above
+  minute: 0
+
+monthly_revenue_target:   # net revenue (ex-GST) target per month, INR
+  "2026-06": 6400000
+  "2026-07": 6900000
+  "2026-08": 7800000
+  "2026-09": 9000000
+  "2026-10": 12000000
+  "2026-11": 11800000
+  "2026-12": 11000000
+
+unit_economics:
+  amazon_fee_rate: 0.155        # referral + closing + FBA estimate (replace with Finances API data)
+  shipping_cost_per_order: 62   # D2C forward shipping, INR
+  payment_fee_rate: 0.02        # payment gateway on prepaid orders
+  rto_cost_per_order: 95        # reverse logistics on returned COD orders
+
+demo:
+  start: "2026-06-01"
+  end: "2026-12-20"
